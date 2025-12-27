@@ -1,0 +1,214 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title class="app-title" [class.hidden-mobile]="isSearchOpen">
+      Todo App
+    </ion-title>
+
+    @if (isSearchOpen) {
+    <ion-searchbar
+      slot="end"
+      [(ngModel)]="searchQuery"
+      placeholder="Chercher..."
+      animated="true"
+      show-cancel-button="never"
+      inputmode="search"
+      class="custom-searchbar"
+    >
+    </ion-searchbar>
+    }
+
+    <ion-buttons slot="end">
+      <ion-button (click)="isSearchOpen = !isSearchOpen">
+        <ion-icon
+          [name]="isSearchOpen ? 'close-outline' : 'search-outline'"
+        ></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-grid class="input-section">
+    <ion-row class="ion-align-items-center">
+      <ion-col style="flex: 1; min-width: 200px">
+        <ion-item class="input-wrapper" lines="none">
+          <ion-input
+            [(ngModel)]="newTask"
+            (keydown.enter)="addTask()"
+            label="Mission Spatiale"
+            label-placement="floating"
+            placeholder="Entrer la mission..."
+          >
+          </ion-input>
+        </ion-item>
+      </ion-col>
+
+      <ion-col size="auto">
+        <ion-item class="input-wrapper select-wrapper" lines="none">
+          <ion-select
+            [(ngModel)]="newPriority"
+            interface="popover"
+            placeholder="Select Priority"
+          >
+            <ion-select-option value="low">Low 🟢</ion-select-option>
+            <ion-select-option value="medium">Medium 🟡</ion-select-option>
+            <ion-select-option value="high">High 🔴</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-col>
+
+      <ion-col size="auto">
+        <ion-item class="input-wrapper select-wrapper" lines="none">
+          <ion-select
+            [(ngModel)]="newUrgency"
+            interface="popover"
+            placeholder="Select Urgency"
+          >
+            <ion-select-option value="chill">Chill 🧊</ion-select-option>
+            <ion-select-option value="asap">ASAP ⚡</ion-select-option>
+            <ion-select-option value="sos">SOS 🚨</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-col>
+
+      <ion-col size="auto">
+        <ion-button
+          (click)="addTask()"
+          expand="block"
+          shape="round"
+          color="tertiary"
+        >
+          <ion-icon name="rocket-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-segment
+    [(ngModel)]="filterType"
+    mode="ios"
+    [scrollable]="true"
+    style="margin-bottom: 20px"
+  >
+    <ion-segment-button value="all">
+      <ion-label>Tous 🌍</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="pending">
+      <ion-label>En cours ⏳</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="done">
+      <ion-label>Terminé ✅</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="urgent">
+      <ion-label>Urgent 🚨</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <ion-list style="background: transparent">
+    @for (task of filteredTasks; track task) {
+    <ion-item class="task-item">
+      <ion-icon
+        slot="start"
+        [name]="task.isCompleted ? 'checkmark-circle' : 'ellipse-outline'"
+        [color]="task.isCompleted ? 'success' : 'medium'"
+        (click)="toggleTask(task)"
+        style="cursor: pointer; font-size: 24px"
+      >
+      </ion-icon>
+
+      <ion-label
+        [style.text-decoration]="task.isCompleted ? 'line-through' : 'none'"
+      >
+        {{ task.name }}
+
+        <ion-badge
+          [color]="getPriorityColor(task.priority)"
+          style="margin-left: 10px; font-size: 0.8em"
+        >
+          {{ task.priority | titlecase }}
+        </ion-badge>
+
+        <ion-badge
+          [color]="getUrgencyColor(task.urgency)"
+          style="margin-left: 5px; font-size: 0.8em"
+        >
+          {{ task.urgency | uppercase }}
+        </ion-badge>
+      </ion-label>
+
+      <div slot="end" class="action-buttons">
+        <ion-button fill="clear" color="warning" (click)="openEditModal(task)">
+          <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" color="danger" (click)="deleteTask(task)">
+          <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-item>
+    } @empty {
+    <ion-item lines="none" style="--background: transparent">
+      <ion-label color="medium" class="ion-text-center">
+        @if (filterType === 'urgent') { Walou! L-espace sécurisé, makayn ta
+        danger 🚨 } @else { Walou... L-espace khawi hna 🌌 }
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+
+  <ion-modal
+    [isOpen]="isModalOpen"
+    (didDismiss)="isModalOpen = false"
+    [initialBreakpoint]="0.6"
+    [breakpoints]="[0, 0.6]"
+  >
+    <ng-template>
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-title>Modifier la mission</ion-title>
+          <ion-buttons slot="end"
+            ><ion-button (click)="isModalOpen = false"
+              >Fermer</ion-button
+            ></ion-buttons
+          >
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item class="input-wrapper" style="margin-bottom: 15px">
+          <ion-input
+            label="Nom"
+            label-placement="stacked"
+            [(ngModel)]="editData.name"
+          ></ion-input>
+        </ion-item>
+        <ion-item class="input-wrapper" style="margin-bottom: 15px">
+          <ion-select
+            label="Priorité"
+            label-placement="stacked"
+            [(ngModel)]="editData.priority"
+            interface="popover"
+          >
+            <ion-select-option value="low">Low 🟢</ion-select-option>
+            <ion-select-option value="medium">Medium 🟡</ion-select-option>
+            <ion-select-option value="high">High 🔴</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item class="input-wrapper">
+          <ion-select
+            label="Urgence"
+            label-placement="stacked"
+            [(ngModel)]="editData.urgency"
+            interface="popover"
+          >
+            <ion-select-option value="chill">Chill 🧊</ion-select-option>
+            <ion-select-option value="asap">ASAP ⚡</ion-select-option>
+            <ion-select-option value="sos">SOS 🚨</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-button expand="block" class="ion-margin-top" (click)="saveEdit()">
+          <ion-icon name="checkmark-outline" slot="start"></ion-icon>
+          Sauvegarder
+        </ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

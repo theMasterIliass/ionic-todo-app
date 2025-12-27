@@ -1,0 +1,126 @@
+/* --- GLOBAL SPACE THEME --- */
+ion-content {
+  --background: #0b0c15; /* Dark Space Blue */
+  --color: #ffffff;
+}
+
+/* --- HEADER & TOOLBAR --- */
+ion-toolbar {
+  --background: #5e17eb; /* Galaxy Purple */
+  --color: #ffffff;
+
+  ion-searchbar.custom-searchbar {
+    --background: #4a12ba;
+    --color: #fff;
+    --placeholder-color: #ccc;
+    --icon-color: #fff;
+    --border-radius: 20px;
+    height: 38px;
+    padding-inline-end: 0;
+  }
+}
+
+/* --- RESPONSIVE LOGIC (Mobile vs Desktop) --- */
+
+/* MOBILE ONLY (< 768px) */
+@media (max-width: 768px) {
+  .app-title.hidden-mobile {
+    display: none;
+  }
+
+  ion-searchbar.custom-searchbar {
+    width: 100%;
+    padding-right: 10px;
+  }
+
+  /* Espace bin les inputs f mobile bach maytlasqouch */
+  .input-section ion-col {
+    margin-bottom: 8px;
+  }
+}
+
+/* DESKTOP ONLY (>= 768px) */
+@media (min-width: 768px) {
+  .app-title.hidden-mobile {
+    display: block;
+  }
+
+  ion-searchbar.custom-searchbar {
+    width: 300px;
+  }
+
+  /* Reset margin f desktop */
+  .input-section ion-col {
+    margin-bottom: 0;
+  }
+}
+
+/* --- INPUT SECTION (Grid) --- */
+.input-section {
+  padding: 0;
+  margin-bottom: 20px;
+}
+
+/* Column alignment */
+ion-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.input-wrapper {
+  --background: #1c1e2f;
+  --color: #ffffff;
+  --border-radius: 10px;
+  border: 1px solid #5e17eb;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+
+  /* L-MOCHTRID: width 100% bach y3mmer l-col li flex-grow */
+  width: 100%;
+
+  ion-input,
+  ion-select {
+    --color: white;
+    --placeholder-color: #8c8c8c;
+  }
+}
+
+/* Fix sghir l select */
+.select-wrapper ion-select {
+  width: 100%;
+  --padding-start: 10px;
+  max-width: 100%;
+}
+
+/* --- SEGMENT (FILTERS) --- */
+ion-segment {
+  --background: #1c1e2f;
+  border-radius: 10px;
+  border: 1px solid #5e17eb;
+}
+
+ion-segment-button {
+  --color: #8c8c8c;
+  --color-checked: #ffffff;
+  --indicator-color: #5e17eb;
+}
+
+/* --- TASK LIST --- */
+.task-item {
+  --background: #1c1e2f;
+  --color: #fff;
+  --border-radius: 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0px;
+}
+
+ion-badge {
+  border-radius: 4px;
+  padding: 4px 8px;
+  letter-spacing: 0.5px; /* Chwiya d l-espace f ktba d badge */
+}
